@@ -12,7 +12,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         return false; // Or handle error/logging as needed
       }
 
-      const { id, login, bio } = profile;
+      const { login, bio } = profile;
+      const id = String(profile.id);
 
       const existingUser = await client
         .withConfig({ useCdn: false })
@@ -40,7 +41,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         const user = await client
           .withConfig({ useCdn: false })
           .fetch(AUTHOR_BY_GITHUB_ID_QUERY, {
-            id: profile.id,
+            id: String(profile.id),
           });
 
         token.id = user?._id;

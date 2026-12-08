@@ -4,6 +4,7 @@ import { auth } from "@/auth";
 import { parseServerActionResponse } from "./utils";
 import slugify from "slugify";
 import { writeClient } from "@/sanity/lib/write-client";
+import { formSchema } from "./validation";
 
 export const createPitch = async (
   state: object,
@@ -18,11 +19,31 @@ export const createPitch = async (
       status: "ERROR",
     });
 
-  const { title, description, category, link } = Object.fromEntries(
-    Array.from(form).filter(([key]) => key != "pitch")
-  );
+  const formValues = {
+    title: form.get("title")?.toString() ?? "",
+    description: form.get("description")?.toString() ?? "",
+    category: form.get("category")?.toString() ?? "",
+    link: form.get("link")?.toString() ?? "",
+    pitch,
+  };
 
-  const slug = slugify(title as string, { lower: true, strict: true });
+  const parsed = formSchema.safeParse(formValues);
+  if (!parsed.success) {
+    return parseServerActionResponse({
+      error: "Invalid startup details",
+      status: "ERROR",
+    });
+  }
+
+  if (!session.id) {
+    return parseServerActionResponse({
+      error: "Unable to identify the signed-in author",
+      status: "ERROR",
+    });
+  }
+
+  const { title, description, category, link } = parsed.data;
+  const slug = slugify(title, { lower: true, strict: true });
 
   try {
     const startup = {
@@ -30,13 +51,14 @@ export const createPitch = async (
       description,
       category,
       image: link,
+      views: 0,
       slug: {
-        _type: slug,
+        _type: "slug",
         current: slug,
       },
       author: {
         _type: "reference",
-        _ref: session?.id,
+        _ref: session.id,
       },
       pitch,
     };
@@ -49,10 +71,8 @@ export const createPitch = async (
       status: "SUCCESS",
     });
   } catch (error) {
-    console.log(error);
-
     return parseServerActionResponse({
-      error: JSON.stringify(error),
+      error: "Unable to create startup pitch",
       status: "ERROR",
     });
   }

@@ -7,19 +7,9 @@ export const formSchema = z.object({
   link: z
     .string()
     .url()
-    .refine(async (url) => {
-      try {
-        const res = await fetch(url, { method: "HEAD" });
-        const contentType = res.headers.get("content-type");
-
-        if (contentType?.startsWith("image/")) {
-          return true;
-        } else {
-          return false;
-        }
-      } catch {
-        return false;
-      }
-    }),
+    .refine((url) => {
+      const protocol = new URL(url).protocol;
+      return protocol === "http:" || protocol === "https:";
+    }, "Image URL must use HTTP or HTTPS"),
   pitch: z.string().min(10),
 });

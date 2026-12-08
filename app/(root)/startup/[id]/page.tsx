@@ -59,8 +59,8 @@ const page = async ({ params }: { params: Promise<{ id: string }> }) => {
               className="flex gap-2 items-center mb-3"
             >
               <Image
-                src={post.author.image}
-                alt="avatar"
+                src={post.author?.image || "/logo.png"}
+                alt={post.author?.name || "Author"}
                 width={64}
                 height={64}
                 className="rounded-full drop-shadow-lg"
