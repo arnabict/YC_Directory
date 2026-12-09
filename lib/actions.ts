@@ -70,7 +70,7 @@ export const createPitch = async (
       error: "",
       status: "SUCCESS",
     });
-  } catch (error) {
+  } catch {
     return parseServerActionResponse({
       error: "Unable to create startup pitch",
       status: "ERROR",
