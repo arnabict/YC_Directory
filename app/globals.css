@@ -200,15 +200,11 @@
 
   .pattern {
     background-image: linear-gradient(
-      to right,
-      transparent 49.5%,
-      rgba(251, 232, 67, 0.2) 49.5%,
-      rgba(251, 232, 67, 0.6) 50.5%,
-      transparent 50.5%
+      110deg,
+      #6495ed 0%,
+      #5b8ee8 50%,
+      #527fd8 100%
     );
-    background-size: 5% 100%;
-    background-position: center;
-    background-repeat: repeat-x;
   }
 
   .tag-tri {
