@@ -7,6 +7,7 @@ const SearchForm = ({ query }: { query?: string }) => {
     <Form action="/" scroll={false} className="search-form">
       <input
         name="query"
+        maxLength={100}
         defaultValue={query}
         className="search-input"
         placeholder="Search Startups"

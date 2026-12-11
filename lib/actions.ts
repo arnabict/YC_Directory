@@ -1,48 +1,47 @@
 "use server";
 
 import { auth } from "@/auth";
-import { parseServerActionResponse } from "./utils";
 import slugify from "slugify";
 import { writeClient } from "@/sanity/lib/write-client";
-import { formSchema } from "./validation";
+import { formSchema, type PitchActionState } from "./validation";
 
 export const createPitch = async (
-  state: object,
+  _state: PitchActionState,
   form: FormData,
   pitch: string
-) => {
+): Promise<PitchActionState> => {
   const session = await auth();
 
-  if (!session)
-    return parseServerActionResponse({
-      error: "Not signed in",
-      status: "ERROR",
-    });
+  if (!session?.id) {
+    return { error: "Not signed in", status: "ERROR" };
+  }
 
   const formValues = {
-    title: form.get("title")?.toString() ?? "",
-    description: form.get("description")?.toString() ?? "",
-    category: form.get("category")?.toString() ?? "",
-    link: form.get("link")?.toString() ?? "",
+    title: getFormText(form, "title"),
+    description: getFormText(form, "description"),
+    category: getFormText(form, "category"),
+    link: getFormText(form, "link"),
     pitch,
   };
 
   const parsed = formSchema.safeParse(formValues);
   if (!parsed.success) {
-    return parseServerActionResponse({
-      error: "Invalid startup details",
+    const fieldErrors = Object.fromEntries(
+      Object.entries(parsed.error.flatten().fieldErrors).flatMap(
+        ([field, messages]) =>
+          messages?.length ? [[field, messages[0]]] : []
+      )
+    );
+
+    return {
+      error: "Please correct the highlighted fields",
       status: "ERROR",
-    });
+      fieldErrors,
+    };
   }
 
-  if (!session.id) {
-    return parseServerActionResponse({
-      error: "Unable to identify the signed-in author",
-      status: "ERROR",
-    });
-  }
-
-  const { title, description, category, link } = parsed.data;
+  const { title, description, category, link, pitch: validatedPitch } =
+    parsed.data;
   const slug = slugify(title, { lower: true, strict: true });
 
   try {
@@ -60,20 +59,26 @@ export const createPitch = async (
         _type: "reference",
         _ref: session.id,
       },
-      pitch,
+      pitch: validatedPitch,
     };
 
     const result = await writeClient.create({ _type: "startup", ...startup });
 
-    return parseServerActionResponse({
-      ...result,
+    return {
+      _id: result._id,
       error: "",
       status: "SUCCESS",
-    });
-  } catch {
-    return parseServerActionResponse({
+    };
+  } catch (error) {
+    console.error("Failed to create startup pitch", error);
+    return {
       error: "Unable to create startup pitch",
       status: "ERROR",
-    });
+    };
   }
 };
+
+function getFormText(form: FormData, name: string) {
+  const value = form.get(name);
+  return typeof value === "string" ? value : "";
+}

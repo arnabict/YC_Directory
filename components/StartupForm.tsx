@@ -7,65 +7,76 @@ import MDEditor from "@uiw/react-md-editor";
 import { Button } from "./ui/button";
 import { Send } from "lucide-react";
 import { formSchema } from "@/lib/validation";
-import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { createPitch } from "@/lib/actions";
+import type { FormFieldErrors, PitchActionState } from "@/lib/validation";
 
 const StartupForm = () => {
-  const [errors, setErrors] = useState<Record<string, string>>({}); //type
+  const [errors, setErrors] = useState<FormFieldErrors>({});
   const [pitch, setPitch] = useState("");
   const { toast } = useToast();
   const router = useRouter();
 
-  //   const isPending = false;
+  const handleFormSubmit = async (
+    prevState: PitchActionState,
+    formData: FormData
+  ): Promise<PitchActionState> => {
+    setErrors({});
+    const formValues = {
+      title: getFormText(formData, "title"),
+      description: getFormText(formData, "description"),
+      category: getFormText(formData, "category"),
+      link: getFormText(formData, "link"),
+      pitch,
+    };
+    const parsed = formSchema.safeParse(formValues);
 
-  const handleFormSubmit = async (prevState: object, formData: FormData) => {
+    if (!parsed.success) {
+      const fieldErrors = parsed.error.flatten().fieldErrors;
+      setErrors({
+        title: fieldErrors.title?.[0],
+        description: fieldErrors.description?.[0],
+        category: fieldErrors.category?.[0],
+        link: fieldErrors.link?.[0],
+        pitch: fieldErrors.pitch?.[0],
+      });
+      toast({
+        title: "Error",
+        description: "Please check your inputs and try again",
+        variant: "destructive",
+      });
+      return { ...prevState, error: "Validation failed", status: "ERROR" };
+    }
+
     try {
-      const formValues = {
-        title: formData.get("title") as string,
-        description: formData.get("description") as string,
-        category: formData.get("category") as string,
-        link: formData.get("link") as string,
-        pitch,
-      };
-
-      await formSchema.parseAsync(formValues);
-
       const result = await createPitch(prevState, formData, pitch);
 
-      if (result.status == "SUCCESS") {
+      if (result.status === "SUCCESS" && result._id) {
         toast({
           title: "Success",
           description: "Your startup pitch has been created successfully",
         });
         router.push(`/startup/${result._id}`);
+      } else {
+        setErrors(result.fieldErrors ?? {});
+        toast({
+          title: "Error",
+          description: result.error || "Unable to create startup pitch",
+          variant: "destructive",
+        });
       }
 
       return result;
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        const fieldErrors = error.flatten().fieldErrors;
-        setErrors(fieldErrors as unknown as Record<string, string>);
-        toast({
-          title: "Error",
-          description: "Please check your inputs and try again",
-          variant: "destructive",
-        });
-        return { ...prevState, error: "Validation failed", status: "ERROR" };
-      }
-
+    } catch {
+      const error = "An unexpected error has occurred";
       toast({
         title: "Error",
-        description: "An unexpected error has occured",
+        description: error,
         variant: "destructive",
       });
 
-      return {
-        ...prevState,
-        error: "An unexpected error has occured",
-        status: "ERROR",
-      };
+      return { ...prevState, error, status: "ERROR" };
     }
   };
 
@@ -85,6 +96,8 @@ const StartupForm = () => {
           name="title"
           className="startup-form_input"
           required
+          minLength={3}
+          maxLength={100}
           placeholder="Startup Title"
         />
 
@@ -100,6 +113,8 @@ const StartupForm = () => {
           name="description"
           className="startup-form_textarea"
           required
+          minLength={20}
+          maxLength={500}
           placeholder="Startup Description"
         />
 
@@ -117,6 +132,8 @@ const StartupForm = () => {
           name="category"
           className="startup-form_input"
           required
+          minLength={3}
+          maxLength={20}
           placeholder="Startup Category (e.g. Tech, Health, Education)"
         />
 
@@ -132,8 +149,10 @@ const StartupForm = () => {
         <Input
           id="link"
           name="link"
+          type="url"
           className="startup-form_input"
           required
+          maxLength={2048}
           placeholder="Startup Image URL"
         />
 
@@ -147,7 +166,7 @@ const StartupForm = () => {
 
         <MDEditor
           value={pitch}
-          onChange={(value) => setPitch(value as string)}
+          onChange={(value) => setPitch(value ?? "")}
           id="pitch"
           preview="edit"
           height={300}
@@ -155,6 +174,8 @@ const StartupForm = () => {
           textareaProps={{
             placeholder:
               "Briefly describe your idea and what problem it solves.",
+            minLength: 10,
+            maxLength: 5000,
           }}
           previewOptions={{ disallowedElements: ["style"] }}
         />
@@ -174,3 +195,8 @@ const StartupForm = () => {
 };
 
 export default StartupForm;
+
+function getFormText(form: FormData, name: string) {
+  const value = form.get(name);
+  return typeof value === "string" ? value : "";
+}

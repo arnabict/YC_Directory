@@ -1,6 +1,6 @@
 ## 📝 Startup Ideas Platform
 
-A minimal platform to share and discover startup ideas — built with **Next.js 15**, **React 19**, and **Sanity.io**.
+A minimal platform to share and discover startup ideas — built with **Next.js 16**, **React 19**, and **Sanity.io**.
 
 ## 🔥 Features
 
@@ -16,7 +16,7 @@ A minimal platform to share and discover startup ideas — built with **Next.js 
 
 ## 🛠 Tech Stack
 
-- Next.js 15 (canary)
+- Next.js 16
 - React 19
 - Sanity.io CMS
 - NextAuth.js

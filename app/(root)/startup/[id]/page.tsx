@@ -45,32 +45,52 @@ const page = async ({ params }: { params: Promise<{ id: string }> }) => {
 
       <section className="section_container">
         <img
-          src={post.image}
-          alt="thumbnail"
+          src={post.image || "/logo.png"}
+          alt={post.title || "Startup"}
           className="w-full h-auto rounded-xl"
         />
 
         <div className="space-y-5 mt-10 max-w-4xl mx-auto">
           <div className="flex-between gap-5">
-            <Link
-              href={`/user/${post.author?._id}`}
-              className="flex gap-2 items-center mb-3"
-            >
-              <Image
-                src={post.author?.image || "/logo.png"}
-                alt={post.author?.name || "Author"}
-                width={64}
-                height={64}
-                className="rounded-full drop-shadow-lg"
-              />
+            <div className="flex gap-2 items-center mb-3">
+              {post.author?._id ? (
+                <Link href={`/user/${post.author._id}`}>
+                  <Image
+                    src={post.author.image || "/logo.png"}
+                    alt={post.author.name || "Author"}
+                    width={64}
+                    height={64}
+                    unoptimized={Boolean(post.author.image)}
+                    className="rounded-full drop-shadow-lg"
+                  />
+                </Link>
+              ) : (
+                <Image
+                  src="/logo.png"
+                  alt="Unknown author"
+                  width={64}
+                  height={64}
+                  className="rounded-full drop-shadow-lg"
+                />
+              )}
 
               <div>
-                <p className="text-20-medium">{post.author.name}</p>
-                <p className="text-16-medium !text-black-300">
-                  @{post.author.username}
-                </p>
+                {post.author?._id ? (
+                  <Link href={`/user/${post.author._id}`}>
+                    <p className="text-20-medium">
+                      {post.author.name || "Unknown author"}
+                    </p>
+                  </Link>
+                ) : (
+                  <p className="text-20-medium">Unknown author</p>
+                )}
+                {post.author?.username && (
+                  <p className="text-16-medium !text-black-300">
+                    @{post.author.username}
+                  </p>
+                )}
               </div>
-            </Link>
+            </div>
 
             <p className="category-tag">{post.category}</p>
           </div>

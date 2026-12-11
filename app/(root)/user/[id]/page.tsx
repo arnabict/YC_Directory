@@ -29,6 +29,7 @@ const page = async ({ params }: { params: Promise<{ id: string }> }) => {
             alt={user.name || "Author"}
             width={220}
             height={220}
+            unoptimized={Boolean(user.image)}
             className="profile_image"
           />
 

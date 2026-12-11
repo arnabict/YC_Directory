@@ -8,11 +8,12 @@ const nextConfig: NextConfig = {
     ignoreBuildErrors: false,
   },
   images: {
-    dangerouslyAllowSVG: true,
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "*",
+        hostname: "avatars.githubusercontent.com",
+        port: "",
+        pathname: "/**",
       },
     ],
   },

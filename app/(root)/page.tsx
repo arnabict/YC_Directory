@@ -7,9 +7,11 @@ import { sanityFetch, SanityLive } from "@/sanity/lib/live";
 export default async function Home({
   searchParams,
 }: {
-  searchParams: Promise<{ query?: string }>;
+  searchParams: Promise<{ query?: string | string[] }>;
 }) {
-  const query = (await searchParams).query;
+  const rawQuery = (await searchParams).query;
+  const query =
+    typeof rawQuery === "string" ? rawQuery.trim().slice(0, 100) : "";
   const params = { search: query || null };
 
   // const posts = await client.fetch(STARTUPS_QUERY);

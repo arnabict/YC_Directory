@@ -22,6 +22,7 @@ const StartupCard = ({ post }: { post: StartupTypeCard }) => {
     image,
     description,
   } = post;
+  const authorHref = author?._id ? `/user/${author._id}` : null;
 
   return (
     <li className="startup-card group">
@@ -36,28 +37,49 @@ const StartupCard = ({ post }: { post: StartupTypeCard }) => {
 
       <div className="flex-between mt-5 gap-5">
         <div className="flex-1">
-          <Link href={`/user/${author?._id}`}>
-            <p className="text-16-medium line-clamp-1">{author?.name}</p>
-          </Link>
+          {authorHref ? (
+            <Link href={authorHref}>
+              <p className="text-16-medium line-clamp-1">
+                {author?.name || "Unknown author"}
+              </p>
+            </Link>
+          ) : (
+            <p className="text-16-medium line-clamp-1">Unknown author</p>
+          )}
           <Link href={`/startup/${_id}`}>
             <h3 className="text-26-semibold line-clamp-1">{title}</h3>
           </Link>
         </div>
 
-        <Link href={`/user/${author?._id}`}>
+        {authorHref ? (
+          <Link href={authorHref}>
+            <Image
+              src={author?.image || "/logo.png"}
+              alt={author?.name || "Author"}
+              width={48}
+              height={48}
+              unoptimized={Boolean(author?.image)}
+              className="rounded-full"
+            />
+          </Link>
+        ) : (
           <Image
-            src={author?.image || "/logo.png"}
-            alt={author?.name || "Author"}
+            src="/logo.png"
+            alt="Unknown author"
             width={48}
             height={48}
             className="rounded-full"
-          />{" "}
-        </Link>
+          />
+        )}
       </div>
 
       <Link href={`/startup/${_id}`}>
         <p className="startup-card_desc">{description}</p>
-        <img src={image} alt="placeholder" className="startup-card_img" />
+        <img
+          src={image || "/logo.png"}
+          alt={title || "Startup"}
+          className="startup-card_img"
+        />
       </Link>
 
       <div className="flex-between gap-3 mt-5">
